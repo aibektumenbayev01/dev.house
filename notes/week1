@@ -1,0 +1,326 @@
+Comprehension - the way of creating the short collection
+for example, simple way of writing the squares of numbers:        comprehension:
+
+numbers = [1, 2, 3, 4]                                            numbers = [1, 2, 3, 4]
+squares = []                                                      squares = [number ** 2 for number in numbers]
+
+for number in numbers:
+    squares.append(number ** 2)
+
+функция высшего порядка:
+words = ["cat", "elephant", "dog"]
+result = sorted(words, key=len)  (key=len without () since we are passing the funciton)
+print(result)   мы передаем функцию words во внутрь функции sorted поэтому sorted is considered to be функция высшего порядка
+
+Аннотации типов - указания ожидаемых типов и результата функции. Они по сути только для того чтобы код лучше читался/лучше понимать код
+def add(a: int, b: int) -> int:    (a: int - ожидаемое целое число, -> int: ожидаемый результат)
+    return a + b 
+
+task1: being in the directory word_count
+for reading and writing files we use the keyword with(), "r" - means reading mide, encoding = "utf-8" - supports eng/kaz/rus languages
+with("sample.txt", "r", encoding = "utf-8") as file:   
+    text = file.read()
+print(text)
+
+для начала мы должны убрать не нужные символы такие как "," или "." Для этого мы вот проверяем каждый элемент в нашем текстте является ли оно
+буквой используя метод isalpha(). если вот буква то смело добавляем += i, а если нет то превращаем в пробел
+for i in text:
+    if i.isalpha():
+        clean_text += i
+    else:
+        clean_text += " "
+
+затем у нас вот есть метод .split() чтобы написать как отдельное слово, и за одно мы каждое слово превращаем в lower case words
+words = clean_text.lower().split()
+unique = set(words) создаем set где слова не повторяются
+
+counts = {}
+maxlength = 0
+for word in unique:
+    x = words.count(word)
+    counts[word] = x  тут важный момент с словарем counts. то есть сохраняем слово допустим "python" под 
+                      значение х(количество повторений этого "python в words")
+    if maxlength < len(word):
+        maxlength = len(word)
+вот этот for loop для выявления длины самого длинного слова в нашем сэте unique
+
+def get_count(pair: tuple[str, int]) -> int:     (получаем пару [строка, число]) и возвращаем число   АННОТАЦИЯ ТИПОВ
+    return pair[1]
+после этого мы определяем что наша функция делает а то есть получает пару (слово, количество) и возвращает второе значение
+sorted_words = sorted(counts.items(), key=get_count, reverse=True)
+
+counts.items() - дает нам обьект в виде пары «ключ, значение», ("cat", 2) тут слова находятся по индексу [0], а значения по индексу [1]
+через key=get_count отправляем наш аргумент в эту функция и возвращаем только второй индекс pair[1] а то есть количество
+reverse=True - распределяет по большему к меньшему количеству и все это сохраняем в sorted_words
+
+
+counts = {}
+maxlength = 0
+for word in unique:
+    x = words.count(word)
+    counts[word] = x 
+    if maxlength < len(word):
+        maxlength = len(word)
+тут можем спокойно использовать comprehension: counts = {word: words.count(word) for word in unique}
+тут for word in unique берем каждое уникально слово с unique, испрользуем word как ключ слово, и его значение сохраняется с words.count(word)
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+arguments are the values that we give while parameters are just the names of the inputs which we define the functionj
+import sys
+if (len(sys.argv) < 2):
+    print("Укажите путь к файлу") 
+    sys.exit(1)
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as file:
+        text = file.read()
+except FileNotFoundError:
+    print("Файл не найден.")
+    sys.exit(1)
+if not text.strip():
+    print("Файл пустой.")
+    sys.exit(1)
+
+import sys: блок с sys получает путь к файлу, 
+sys.argv: путь к файлу который нужно прочитать
+допустим если вызываем: python3 word_counter.py sample.txt и список файлов у нас такой: 
+["word_counter.py", "sample.txt"]
+#        [0]             [1]
+тогда sys.argv[1]: это путь к sample.txt который нужно прочитать
+if (len(sys.argv) < 2):
+    print("Укажите путь к файлу") 
+    sys.exit(1) 
+и тут мы проверяем передал ли юзер правильный путь
+sys.exit(1): если длина будет 1 то программа напечает сообщение и выдаст ошибку с кодовым значением 1
+без этой проверки у нас был бы IndexError
+
+try expept - означает то что попробуй выполнить код с try, если не получится то переходи к else 
+
+if not text.strip():
+    print("Файл пустой.")
+    sys.exit(1)
+метод strip() возвращает строку без пробелов без табуляции, удаляет все не нужное чтобы удобнее было работать. 
+и вот если у нас не получится использовать этот text.strip то это означает то что файл пустой
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+binary numbers -- decimal
+in binary each position represents a power of 2 (1 starts from the right side): 
+0  1  0  1
+8  4  2  1   then calculate: 0*8+1*4+0*2+1*1 = 5 
+so, 0101 in decimal is 5
+
+bitwise operator: &, |, 
+For individual bits, & gives the same result as multiplication:
+1 & 1 = 1     0101 & 0011 = 0001 
+0 & 1 = 0
+1 & 0 = 0
+0 & 0 = 0 
+
+For OR (|) - if either the bit is 1 then it remains 1 (0 does not make any changes), if all of the bits is 0 in making calculation then it's 0
+0101 | 0011 = 0111 
+
+For XOR (^) - means that two bits must be different to produce 1, to produce 0 they must be the same:
+0101 ^ 0011 = 0110
+
+0b is used to indicate that what follows is a binary number: 0b0011
+
+we know that (101, 2) means that the binary string 101 is written in the base of 2 (0b101 = 1*2^2 + 1*2^1 + 1*2^0 = 5)
+num = int("101", 10) = 101 : we use that int() function to convert binary string to integer
+
+Lists can be written in the following form: 
+List = [
+    "Abc",
+    "ddd",
+    "eee",
+]
+
+In Python first we need to create an empty list and then fill it using .append():
+List = []
+List.append("eee")
+List.append("ttt") 
+here the final List = ["eee", "ttt"]
+
+method .pop() removes the last element (it's just the opposite of .append())
+
+here task for defining whether we found the necessary item:
+def contains_health_potion(items):
+    found = False                          first we set our variable found equal to False
+
+    for item in items:                                            
+        if item == "Health Potion":        then we have for loop where if we find our Potion abd answer becomes True, so we do not need to reset the loop
+            found = True
+
+    return found
+def check_character_levels():
+    old_character_levels = [1, 42, 43, 53, 12, 3, 32, 34, 54, 32, 43]
+    new_character_levels = [1, 42, 45, 54, 12, 3, 32, 38, 54, 32, 42]
+
+    for i in range(0, len(old_character_levels)):
+        if new_character_levels[i] >  old_character_levels[i]:
+            print(i)
+
+def test():
+    print("Character level increased at indexes:")
+    check_character_levels()
+    print("=====================================")
+
+def main():    when main() is called then call test()
+    test() 
+
+main()  
+
+
+def find_max(nums):
+    max_so_far = float("-inf") //initializing 
+
+    for number in nums:
+        if number > max_so_far:
+            max_so_far = number
+
+    return max_so_far
+
+
+nums = [100, 10, 22]
+max_val = find_max(nums)
+print(max_val)  # 100
+
+def get_odd_numbers(num):
+    odd_numbers = []
+
+    for i in range(0, num):
+        if i % 2 == 1:
+            odd_numbers.append(i)
+
+    return odd_numbers
+
+Slicing lists:
+numbers[:3] - up to index 3, excluding 
+numbers[3:] - staring from index 3 till the end, including
+numbers[::2] - 2 steps 
+negative indices are count from the end of the list
+numbers[-3:] - staring from the end it's 3rd number till the last number in the list
+numbers[:-3] - from the 3rd number from the end till the start of the list
+
+
+Concatenate: to concatenate Lists in Python we just use +
+total = [1, 2, 3] + [4, 5, 6]
+print(total)
+# Prints: [1, 2, 3, 4, 5, 6]
+
+it's possible to check whether a value is in the list or not using in and not in:
+fruits = ["apple", "orange", "banana"]
+print("banana" in fruits)  print("pear" not in fruits) 
+# Prints: True             # True
+
+List deletion: using del 
+Lists = [1, 2, 3, 4, 5, 6]
+del Lists[0]
+del Lists[:] 
+
+Tuple is just a list with fixed size
+student_A = ("Andy", 3.80)
+student_name, student_gpa = student_A
+print(student_name)
+
+reverse function:
+
+def reverse_list(items):
+result = []
+    for i in range(len(items)-1, -1, -1)   start value includes it's first value
+        result.append(items[i])
+    return result
+
+Write copy_list(items) that adds each item to a new list in the original order.
+items = [rr, gg, ee]
+def copy_list(items):
+result = []
+    for i in range(-1, len(items)-1, 1)   for i in range(start, stop, step)    here incorrect
+        result.append(items[i])
+    return result
+correct version is: for i in range(0, len(items), 1)  range() EXCLUDES THE LAST STOP VALUE, start value includes it's first value
+
+def reverse_odd_numbers(nums):
+    result = []
+
+    for i in range(len(nums) - 1, -1, -1):
+        if nums[i] % 2 == 1:
+            result.append(nums[i])
+
+    return result
+    
+.split() - returns a list by separating each word as a string
+.join() - returns several string to one single string
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+We need to filter the profanity out of our game's live chat feature! Complete the filter_messages function. It takes a list of chat messages as input and returns two new lists:
+
+A list of the same messages but with all instances of the word dang removed.
+A list containing the number of dang words that were removed from each message at that particular index.
+
+def filter_messages(messages):
+    finallist = []
+    finalcount = []
+    for sentence in messages:
+        remvdang = []
+        dangcount = 0
+        newlist = sentence.split()
+        for i in range(0, len(newlist), 1):
+            if newlist[i] == "dang":
+                dangcount += 1
+            else:
+                remvdang.append(newlist[i])
+        final = " ".join(remvdang)
+        finallist.append(final)
+        finalcount.append(dangcount)
+
+    return finallist, finalcount
+
+message = ["dang it bobby!", "look at it go"]
+a = filter_messages(message)
+print(a)
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def get_even_and_odd_teams(players):
+    evenlist = []
+    oddlist = []
+    for i in range(0, len(players), 1):
+        if i % 2 == 0:
+            evenlist.append(players[i])
+        else:
+            oddlist.append(players[i])
+    return evenlist, oddlist
+    
+players = ["Aibek", "Bobby", "Sam", "Frodo", "Gimli"]
+a = get_even_and_odd_teams(players)
+print(a)
+
+or using slices:
+def get_even_and_odd_teams(players):
+    evenlist = players[0::2]
+    oddlist = players[1::2]
+    return evenlist, oddlist
+    
+players = ["Aibek", "Bobby", "Sam", "Frodo", "Gimli"]
+a = get_even_and_odd_teams(players)
+print(a)
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DICTIONARY
+
+def get_character_record(name, server, level, rank): 
+    a = {
+        "name": name,
+        "server": server,
+        "level": level,
+        "rank": rank,
+        "id": f"{name}#{server}"
+    }
+    return a
+b = get_character_record("Aibek", "e", "e", "e")
+print(b["id"])   ---  A value is retrieved from a dictionary by specifying its corresponding key in square brackets. 
+The square brackets look similar to indexing into a list.
+
+to delete the existing keys we just use del namesofdict["variable"]
+
+to check wheter a key in the dictionary again we use in
+cars = {"ford": "f150", "toyota": "camry"}
+print("ford" in cars)

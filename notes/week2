@@ -1,0 +1,244 @@
+Clean code doesn't make a program faster or more correct, but it does make bugs easier to find and future changes easier to make.
+if a class is a new custom type, what's an object? Objects are just instances of a class. meaning of Instances - an example of or a specific case of
+
+def take_damage(self, damage: int) -> None:
+  self.health -= damage
+self - it's a reference to the object in our method
+-------------------------------------------------------------------------------------------
+class Wall:
+    armor: int = 10
+    height: int = 5
+
+    def get_cost(self) -> int:
+        cost = self.armor * self.height
+        return cost
+here we are using self.armor instead of armor since self is helping us to refer Wall's method. so with using self.armor we are getting an access 
+to armor of particular methodv
+--------------------------------------------------------------------------------------------------------
+constructor initializes the object when we are creating it. In Python we write this initialization in a method called __init__
+self is working like this in java:
+class Wall:
+  def __inir__(self, armor, height):
+    self.armor = armor
+    self.height = height
+wall_one = Wall(10, 5)  creating new object with arguments 10 and 5
+wall_two = Wall(13, 4)  
+
+print(wall_one.height)  here we access specific arguments
+
+an object is an instance(example) of the class
+class Wall - is a template how walls behave 
+wall_one wall_two - two separate instances
+1, 2, 3 - arguments passed
+wall.one.depth - attribute that is storing arguments passed
+
+
+----------------------------------------------------------------------------------------------------
+
+class variables - written at the top in the class section and belongs to the class it shared
+instance variables - belongs to each individual specific object
+
+class Student:
+  name = "fff"   class variable 
+def __init__(init, name):
+  self.name = name  instance variable
+outside of the class:
+Student.name = "eee"   class var
+student.city = "ssf"   instance var
+
+----------------------------------------------------------------------------------------------------
+
+class Movie:
+    def __init__(self, title, director):
+        self.title = title
+        self.director = director
+class MovieCollection:
+    def __init__(self, name):
+        self.name = name
+        self.movies: list[Movie] = []
+    def add_movie(self, movie: Movie) -> None:
+        self.movies.append(movie)
+    def search_movies(self, query):
+        matches = []
+        query = query.lower()
+        for movie in self.movies:
+            if query in movie.title.lower() or query in movie.director.lower():
+                matches.append(movie)
+        return matches
+
+collection = MovieCollection("My movies") #collection refers to the whole MovieCollection object 
+#collection - the whole object, collection.name = "My movies", collection.movies = []                        
+
+collection.add_movie(Movie("Interstellar", "Nolan")) #the whole Movie object goes inside of our empty list collection.movies
+collection.add_movie(Movie("INcreption", "Nolan")) #after printing this 2nd line we get our list:
+#[(Movie("Interstellar", "Nolan"), Movie("INcreption", "Nolan")]
+
+matches = collection.search_movies("nolan") 
+# here we are passing "nolan" into search_movies and parameter query receives "nolan"
+
+for movie in matches: #matches is the list returned after the method search_movies
+    print(movie.director)
+
+self means "this particular object".
+movie is our object
+self.name: here name is parameter, self.name = name means we take the value passed into the name parameter
+                                   and store it under the name "name"
+movie = Movie("Interstellar", "Nolan") here movie is the object
+print(movie.title) - title is the attribute name, "Nolan" means the value stored in that attribute
+
+self.title = title: here parameter title receives our passed argument "Interstellar" and self.title allows us to save it under the parameter title
+__init__ is the method that Python run automatically to set up a new object. 
+class Movie:
+    def __init__(self, title):
+        self.title = title
+
+movie1 = Movie("Interstellar")   here each movie has its own title attribute
+movie2 = Movie("Inception")
+print(movie.title)  # Interstellar
+here Python creates new instance Movie("Interstellar") of the class Movie, then those our passed arguments we need to store them,
+we store them in the method __init__ , using self.title = title. Here we are storing our argument "Interstellar" using self.title
+under the parameter title. so after this initial setup we can use self.title as variable in other method
+or we can get access to object title by writing movie.title and get "Interstellar" as a result
+
+---------------------
+class MovieCollection:
+    def __init__(self):
+        self.movies = []
+
+    def add_movie(self, movie):
+        self.movies.append(movie)
+
+
+collection = MovieCollection()
+collection.add_movie(movie1)
+collection.add_movie(movie2)
+
+here we are creating variable collection. code itself is written from right to the left: MovieCollection() creates a new object. 
+runs __init__ where we saved our new object as an empty list self.movies[], using self.movies. Later on collection becomes the name with what
+we can get access on that empty list self.movies. So by writing (collection.add_movie(movie1)) we are passing argument movie1
+to method add_movie under the parameter movie, and there we got self.movies.append(movie1). so to our empty list self.movies
+we are appending movie1
+
+    def search_movies(self, query):
+        matches = []
+        query = query.lower()
+
+        for movie in self.movies: 
+            if query in movie.title.lower():
+                matches.append(movie)
+
+        return matches
+for collection.search_movies("CEPT") we get:
+1. self refers to collection, matches starts as [], and query.lower() turns "CEPT" into "cept".
+2. The loop gets Interstellar from self.movies. "cept" in "interstellar" is False, so it skips that movie.
+3. The loop gets Inception. "cept" in "inception" is True, so matches.append(movie) adds the whole Movie object.
+4. After the loop, return matches returns the list containing that one object. You can read its title with matches[0].title, which gives "Inception".
+
+----------------------------------------------------------------------------------------------------
+
+class Contact:
+    def __init__(self, name, phone):
+        self.name = name
+        self.phone = phone
+class ContactList:
+    def __init__(self, numb):
+        self.numb = numb
+        self.contacts = []
+    def add_contact(self, contact):
+        self.contacts.append(contact)
+    def remove_contact(self, contact):
+        newlist = []
+        for saved_contact in self.contacts:
+            if not (saved_contact.name == contact.name and #can't use saved_contact.lower().name since in a dot chain python reads from left to right
+                                                           #saved_contact is an object with two attributes .name and .phone.
+                                                           #while to use .lower() we need a string value.
+                    saved_contact.phone == contact.phone):
+                newlist.append(saved_contact)
+        self.contacts = newlist
+        return newlist 
+        
+    def find_contacts(self, name):
+        final_list = []
+        for i in self.contacts:
+            if i.name.lower() == name.lower():
+                final_list.append(i)
+        return final_list
+
+contacts = ContactList("rfe")
+
+contacts.add_contact(Contact("Alex", 444))
+contacts.add_contact(Contact("ALEx", 434))
+contacts.remove_contact(Contact("alex", 4244))
+
+print(len(contacts.find_contacts("alex")))
+
+ ----------------------------------------------------------------------------------------------------
+
+Encapsulation is not about security, it's about organizational clean code for other developers. making internal class private does not making it secure from public users, it just tells that
+it's inter detail of your class, so it does not stop looking what is inside.
+
+class Wizard:
+    def __init__(self, name: str, stamina: int, intelligence: int) -> None:
+        self.name = name
+        self.__stamina = stamina
+        self.__intelligence = intelligence
+        self.mana = self.__intelligence * 10
+        self.health = self.__stamina * 100
+
+    # don't touch above this line
+
+    def get_fireballed(self, fireball_damage: int) -> None:
+        fireball_damage -= self.__stamina
+        self.health -= fireball_damage
+
+    def drink_mana_potion(self, potion_mana: int) -> None:
+        potion_mana += self.__intelligence
+        self.mana += potion_mana
+__init__ stores stamina, intelligence, health, and mana on the wizard. Later methods read or update those values on the same object using self..
+- self.__stamina means “read this wizard’s stored stamina.”
+- fireball_damage means “use the damage passed into this call.”
+For example, if you call wizard.get_fireballed(50) and then wizard.get_fireballed(30), fireball_damage starts at 50 in the first call and 30 in the second. Each call reads stamina from the wizard and updates the health that the next call will see.
+
+----------------------------------------------------------------------------------------------------
+
+class Unit:
+    def __init__(self, name: str, pos_x: int, pos_y: int) -> None:
+        self.name = name
+        self.pos_x = pos_x
+        self.pos_y = pos_y
+
+    def in_area(self, x_1: int, x_2: int, y_1: int, y_2: int) -> bool:
+        if x_1 <= self.pos_x <= x_2 and y_1 <= self.pos_y <= y_2:
+            return True
+        return False
+
+
+class Dragon(Unit):
+    def __init__(self, name: str, pos_x: int, pos_y: int, fire_range: int) -> None:
+        super().__init__(name, pos_x, pos_y)
+        self.__fire_range = fire_range
+
+    def breathe_fire(self, x: int, y: int, units: list[Unit]) -> list[Unit]:
+        x_1 = x - self.__fire_range 
+        x_2 = x + self.__fire_range
+        y_1 = y - self.__fire_range
+        y_2 = y + self.__fire_range
+        hit_units = []
+        for unit in units:
+            if unit.in_area(x_1, x_2, y_1, y_2):
+                hit_units.append(unit)
+        return hit_units 
+    
+
+dragonn = Dragon("drago", 10, 20, 4)
+
+soldier1 = Unit("Sam", 2, 2)
+soldier2 = Unit("Alex", 2, 3)
+units = [soldier1, soldier2]
+
+hit_units = dragonn.breathe_fire(3, 1, units)
+
+for unit in hit_units:
+    print(unit.pos_y)
+
+
