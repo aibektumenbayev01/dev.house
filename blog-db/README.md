@@ -100,5 +100,5 @@ using assertions.
 
 ## Query Results
 
-See the complete execution results in
+the complete execution results in
 [results.txt](results.txt).
