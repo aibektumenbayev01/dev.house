@@ -1,0 +1,77 @@
+
+--- JOIN ---
+SQL:
+(1, 'Python Basics', 'alice')
+(2, 'FastAPI Guide', 'alice')
+(3, 'SQL JOINs', 'bob')
+(4, 'Unit Testing', 'carol')
+(5, 'Database Design', 'bob')
+SQLAlchemy:
+(1, 'Python Basics', 'alice')
+(2, 'FastAPI Guide', 'alice')
+(3, 'SQL JOINs', 'bob')
+(4, 'Unit Testing', 'carol')
+(5, 'Database Design', 'bob')
+Results match: OK
+
+--- GROUP BY ---
+SQL:
+('alice', 2)
+('bob', 2)
+('carol', 1)
+('dan', 0)
+SQLAlchemy:
+('alice', 2)
+('bob', 2)
+('carol', 1)
+('dan', 0)
+Results match: OK
+
+--- TOP-N ---
+SQL:
+('FastAPI Guide', 3)
+('Python Basics', 2)
+('SQL JOINs', 1)
+SQLAlchemy:
+('FastAPI Guide', 3)
+('Python Basics', 2)
+('SQL JOINs', 1)
+Results match: OK
+
+--- FILTER ---
+SQL:
+(1, 'Python Basics')
+(2, 'FastAPI Guide')
+(4, 'Unit Testing')
+SQLAlchemy:
+(1, 'Python Basics')
+(2, 'FastAPI Guide')
+(4, 'Unit Testing')
+Results match: OK
+
+--- N+1 ---
+SQL:
+(1, 'Python Basics', 1, 'Clear examples!')
+(1, 'Python Basics', 2, 'Thanks!')
+(2, 'FastAPI Guide', 3, 'Useful guide.')
+(2, 'FastAPI Guide', 4, 'Great API example.')
+(2, 'FastAPI Guide', 5, 'Very helpful.')
+(3, 'SQL JOINs', 6, 'Good explanation.')
+(4, 'Unit Testing', None, None)
+(5, 'Database Design', None, None)
+SQLAlchemy:
+(1, 'Python Basics', 1, 'Clear examples!')
+(1, 'Python Basics', 2, 'Thanks!')
+(2, 'FastAPI Guide', 3, 'Useful guide.')
+(2, 'FastAPI Guide', 4, 'Great API example.')
+(2, 'FastAPI Guide', 5, 'Very helpful.')
+(3, 'SQL JOINs', 6, 'Good explanation.')
+(4, 'Unit Testing', None, None)
+(5, 'Database Design', None, None)
+Results match: OK
+
+--- N+1 BENCHMARK ---
+SQL before: 6
+SQL after: 1
+ORM before: 6
+ORM after: 2
